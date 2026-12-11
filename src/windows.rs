@@ -30,8 +30,8 @@ impl User {
                 &mut display_len,
             )
         } != 0)
-        .then(|| String::from_utf16_lossy(&display_buffer[..display_len as usize]))
-        .filter(|s| !s.is_empty());
+            .then(|| String::from_utf16_lossy(&display_buffer[..display_len as usize]))
+            .filter(|s| !s.is_empty());
         let full_name = display_name.or_else(|| {
             let mut info: *mut u8 = std::ptr::null_mut();
             let status = unsafe {
