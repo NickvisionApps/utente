@@ -98,10 +98,10 @@ impl User {
         })
         .unwrap_or_default();
         Self::new(
-            username.clone(),
-            full_name.unwrap_or(username),
-            PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default()),
             id,
+            full_name.unwrap_or(username.clone()),
+            username,
+            PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default()),
         )
     }
 }

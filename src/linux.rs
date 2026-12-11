@@ -39,23 +39,22 @@ impl User {
         let username = unsafe { CStr::from_ptr(passwd.pw_name) }
             .to_string_lossy()
             .into_owned();
-        let full_name = unsafe { CStr::from_ptr(passwd.pw_gecos) }
+        let mut full_name = unsafe { CStr::from_ptr(passwd.pw_gecos) }
             .to_string_lossy()
             .split(',')
             .next()
             .unwrap_or_default()
             .to_string();
+        if full_name.is_empty() {
+            full_name = username.clone();
+        }
         Self::new(
-            username.clone(),
-            if full_name.is_empty() {
-                username
-            } else {
-                full_name
-            },
+            passwd.pw_uid.to_string(),
+            full_name,
+            username,
             PathBuf::from(OsStr::from_bytes(
                 unsafe { CStr::from_ptr(passwd.pw_dir) }.to_bytes(),
             )),
-            passwd.pw_uid.to_string(),
         )
     }
 }
