@@ -13,10 +13,14 @@
 //! assert!(!user.full_name().is_empty());
 //! ```
 //!
+//! The full name is never empty: on every supported platform,
+//! [`User::current`] falls back to the username if no full name is set for
+//! the account. The ID is the UID on Linux and macOS, or the SID (e.g.
+//! `"S-1-5-21-..."`) on Windows.
+//!
 //! # Platform support
 //!
-//! Utente supports Windows, macOS, and Linux targets. See [`User::current`]
-//! for the OS APIs used on each platform.
+//! Utente supports Windows, macOS, and Linux targets.
 
 #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
 compile_error!("utente only supports Windows, macOS, and Linux");
@@ -31,18 +35,7 @@ mod windows;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-/// The current operating system user's username, full (display) name, home
-/// directory, and stable identifier.
-///
-/// # Examples
-///
-/// ```
-/// use utente::User;
-///
-/// let user = User::current();
-/// assert!(!user.username().is_empty());
-/// assert!(!user.full_name().is_empty());
-/// ```
+/// An operating system user.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct User {
@@ -67,16 +60,12 @@ impl User {
         }
     }
 
-    /// Returns a stable identifier for the user: the UID on Linux and
-    /// macOS, or the SID (e.g. `"S-1-5-21-..."`) on Windows.
+    /// Returns the user's stable identifier.
     pub fn id(&self) -> &str {
         &self.id
     }
 
     /// Returns the user's full (display) name.
-    ///
-    /// This is never empty: on every supported platform, [`User::current`]
-    /// falls back to the username if no full name is set for the account.
     pub fn full_name(&self) -> &str {
         &self.full_name
     }

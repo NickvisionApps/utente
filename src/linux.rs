@@ -4,15 +4,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
 
 impl User {
-    /// Returns the current user, using `getpwuid_r` for the effective user
-    /// ID.
-    ///
-    /// The username comes from the passwd entry's `pw_name` field, the home
-    /// directory from `pw_dir`, and the ID from `pw_uid`. The full name
-    /// comes from the first comma-separated field of `pw_gecos` (the
-    /// `finger`-style GECOS convention: `"Full Name,Room,Work
-    /// Phone,Home Phone"`). If that field is empty, [`User::full_name`]
-    /// falls back to the username.
+    /// Returns the current user.
     pub fn current() -> Self {
         let mut passwd: libc::passwd = unsafe { std::mem::zeroed() };
         let mut result: *mut libc::passwd = std::ptr::null_mut();
