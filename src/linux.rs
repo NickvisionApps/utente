@@ -1,52 +1,22 @@
 use crate::User;
-use std::ffi::{CStr, OsStr};
-use std::os::unix::ffi::OsStrExt;
-use std::path::PathBuf;
+use nix::unistd::Uid;
 
 impl User {
     /// Returns the current user.
     pub fn current() -> Self {
-        let mut passwd: libc::passwd = unsafe { std::mem::zeroed() };
-        let mut result: *mut libc::passwd = std::ptr::null_mut();
-        let mut buffer = vec![0 as libc::c_char; 1024];
-        loop {
-            let status = unsafe {
-                libc::getpwuid_r(
-                    libc::geteuid(),
-                    &mut passwd,
-                    buffer.as_mut_ptr(),
-                    buffer.len(),
-                    &mut result,
-                )
-            };
-            if status == libc::ERANGE {
-                buffer.resize(buffer.len() * 2, 0);
-                continue;
-            }
-            break;
-        }
-        if result.is_null() {
+        let Ok(Some(passwd)) = nix::unistd::User::from_uid(Uid::effective()) else {
             return Self::new("", "", "", "");
-        }
-        let username = unsafe { CStr::from_ptr(passwd.pw_name) }
-            .to_string_lossy()
-            .into_owned();
-        let mut full_name = unsafe { CStr::from_ptr(passwd.pw_gecos) }
+        };
+        let mut full_name = passwd
+            .gecos
             .to_string_lossy()
             .split(',')
             .next()
             .unwrap_or_default()
             .to_string();
         if full_name.is_empty() {
-            full_name = username.clone();
+            full_name = passwd.name.clone();
         }
-        Self::new(
-            passwd.pw_uid.to_string(),
-            full_name,
-            username,
-            PathBuf::from(OsStr::from_bytes(
-                unsafe { CStr::from_ptr(passwd.pw_dir) }.to_bytes(),
-            )),
-        )
+        Self::new(passwd.uid.to_string(), full_name, passwd.name, passwd.dir)
     }
 }
