@@ -22,9 +22,6 @@
 //!
 //! Utente supports Windows, macOS, and Linux targets.
 
-#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
-compile_error!("utente only supports Windows, macOS, and Linux");
-
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "macos")]
