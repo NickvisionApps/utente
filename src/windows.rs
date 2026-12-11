@@ -23,13 +23,13 @@ impl User {
             String::from_utf16_lossy(&username_buffer[..username_len.saturating_sub(1) as usize]);
         let mut display_buffer = [0u16; 1024];
         let mut display_len = display_buffer.len() as u32;
-        let display_name = unsafe {
+        let display_name = (unsafe {
             GetUserNameExW(
                 NameDisplay,
                 Some(PWSTR(display_buffer.as_mut_ptr())),
                 &mut display_len,
             )
-        }
+        } != 0)
         .then(|| String::from_utf16_lossy(&display_buffer[..display_len as usize]))
         .filter(|s| !s.is_empty());
         let full_name = display_name.or_else(|| {
